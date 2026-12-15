@@ -1,0 +1,47 @@
+{
+  "id": "hologrounds-battlemaps",
+  "title": "HoloGrounds Battlemaps",
+  "description": "Cloud-streamed battlemap library for HoloGrounds: Static & Animated map variants, Patreon tier access, on-scene GM Variant Switcher, and Encounter Ideas.",
+  "version": "2.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "HoloGrounds",
+      "email": "hologrounds@gmail.com",
+      "url": "https://www.patreon.com/hologrounds",
+      "discord": "the_iskander"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    {
+      "src": "styles/fonts.css",
+      "layer": null
+    },
+    "styles/hologrounds.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "ru",
+      "name": "Russian",
+      "path": "lang/ru.json"
+    }
+  ],
+  "url": "https://github.com/hologrounds/hologrounds-battlemaps",
+  "readme": "https://github.com/hologrounds/hologrounds-battlemaps/blob/main/README.md",
+  "manifest": "https://github.com/hologrounds/hologrounds-battlemaps/releases/latest/download/module.json",
+  "download": "https://github.com/hologrounds/hologrounds-battlemaps/releases/download/v2.0.0/hologrounds-battlemaps.zip",
+  "flags": {
+    "canUpload": true
+  }
+}

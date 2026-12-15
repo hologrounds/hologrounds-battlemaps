@@ -1,0 +1,431 @@
+<div class="hg-gallery-shell">
+  <!-- Top Bar -->
+  <header class="hg-gallery-topbar">
+    <div class="hg-topbar-left">
+      <img class="hg-brand-logo" src="modules/hologrounds-battlemaps/assets/logo.png" alt="" />
+      <div class="hg-search-wrap">
+        <i class="fa-solid fa-magnifying-glass" inert></i>
+        <input
+          type="search"
+          class="hg-search-input"
+          placeholder="{{localize 'HOLO.Gallery.SearchPlaceholder'}}"
+          value="{{search}}"
+          autocomplete="off"
+        />
+      </div>
+      <span class="hg-counter">
+        <strong class="hg-shown-num">{{shownCount}}</strong> / {{totalCount}}
+      </span>
+    </div>
+
+    <div class="hg-topbar-right">
+      <button
+        type="button"
+        class="hg-icon-btn"
+        data-action="refreshCatalog"
+        data-tooltip="{{localize 'HOLO.Gallery.RefreshTooltip'}}"
+      >
+        <i class="fa-solid fa-arrows-rotate {{#if loading}}fa-spin{{/if}}" inert></i>
+      </button>
+      <button type="button" class="hg-auth-pill-btn" data-action="openAuth">
+        <i class="fa-brands fa-patreon" inert></i>
+        <span>{{#if connected}}{{fullName}}{{else}}{{localize "HOLO.Auth.LoginButton"}}{{/if}}</span>
+        <span class="hg-tier-pill hg-tier-{{accessLevel}}">{{tierBadge}}</span>
+      </button>
+    </div>
+  </header>
+
+  {{#if loadError}}
+    <div class="hg-gallery-state hg-error-state">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <p>{{loadError}}</p>
+      <button type="button" data-action="refreshCatalog">{{localize "HOLO.Gallery.Retry"}}</button>
+    </div>
+  {{else if loading}}
+    <div class="hg-gallery-state">
+      <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+      <p>{{localize "HOLO.Gallery.Loading"}}</p>
+    </div>
+  {{else}}
+    <!-- Filters & Tags Bar -->
+    <section class="hg-filters-bar">
+      <div class="hg-cat-row">
+        {{#each categories}}
+          <button
+            type="button"
+            class="hg-cat-pill {{#if this.active}}is-active{{/if}}"
+            data-action="selectCategory"
+            data-category="{{this.id}}"
+          >
+            <span>{{this.label}}</span>
+            <span class="hg-cat-count">{{this.count}}</span>
+          </button>
+        {{/each}}
+
+        <span class="hg-filter-divider"></span>
+
+        <button
+          type="button"
+          class="hg-cat-pill {{#if unlockedOnly}}is-active{{/if}}"
+          data-action="toggleUnlockedOnly"
+          data-tooltip="{{localize 'HOLO.Gallery.FilterUnlockedTooltip'}}"
+        >
+          <i class="fa-solid fa-unlock" inert></i>
+          <span>{{localize "HOLO.Gallery.FilterUnlocked"}}</span>
+        </button>
+        <button
+          type="button"
+          class="hg-cat-pill {{#if inWorldOnly}}is-active{{/if}}"
+          data-action="toggleInWorldOnly"
+          data-tooltip="{{localize 'HOLO.Gallery.FilterInWorldTooltip'}}"
+        >
+          <i class="fa-solid fa-check" inert></i>
+          <span>{{localize "HOLO.Gallery.FilterInWorld"}}</span>
+        </button>
+
+        {{#if hasActiveFilters}}
+          <button type="button" class="hg-clear-btn" data-action="clearFilters">
+            <i class="fa-solid fa-xmark"></i>
+            {{localize "HOLO.Gallery.ClearFilters"}}
+          </button>
+        {{/if}}
+      </div>
+      <div class="hg-tag-row">
+        {{#each tags}}
+          <button
+            type="button"
+            class="hg-tag-chip {{#if this.active}}is-active{{/if}}"
+            data-action="toggleTag"
+            data-tag="{{this.name}}"
+          >
+            {{this.name}}
+          </button>
+        {{/each}}
+      </div>
+    </section>
+
+    <!-- Main 2-Column Split: Grid + Inspector -->
+    <div class="hg-gallery-main">
+      <!-- Left: Cards Grid -->
+      <div class="hg-grid-pane">
+        <div class="hg-cards-grid">
+          {{#each maps}}
+            <article
+              class="hg-map-card {{#if this.selected}}is-selected{{/if}} {{#if this.isLocked}}is-locked{{/if}} {{#unless this.matchesSearch}}hg-hidden{{/unless}}"
+              data-action="selectMap"
+              data-map-id="{{this.id}}"
+              data-search="{{this.searchBlob}}"
+            >
+              <div class="hg-card-thumb">
+                <img src="{{this.previewUrl}}" alt="{{this.name}}" loading="lazy" />
+                <div class="hg-card-badges-tl">
+                  {{#if this.inWorldScene}}
+                    <span class="hg-pill hg-pill-world">
+                      <i class="fa-solid fa-check"></i> {{localize "HOLO.Gallery.InWorld"}}
+                    </span>
+                  {{/if}}
+                  {{#if this.isLocked}}
+                    <span class="hg-pill hg-pill-locked">
+                      <i class="fa-solid fa-lock"></i> {{this.minTierLabel}}
+                    </span>
+                  {{else if this.isPartial}}
+                    <span class="hg-pill hg-pill-partial">
+                      {{this.unlockedVariants}}/{{this.variantsCount}}
+                    </span>
+                  {{else}}
+                    <span class="hg-pill hg-pill-open">
+                      <i class="fa-solid fa-unlock"></i> {{localize "HOLO.Gallery.Unlocked"}}
+                    </span>
+                  {{/if}}
+                </div>
+                <div class="hg-card-badges-tr">
+                  {{#if this.hasGroupMerge}}
+                    <span class="hg-mini-icon" data-tooltip="{{localize 'HOLO.Gallery.EraPairTooltip'}}">
+                      <i class="fa-solid fa-layer-group" inert></i>
+                    </span>
+                  {{/if}}
+                  {{#if this.hasEncounters}}
+                    <span class="hg-mini-icon" data-tooltip="{{localize 'HOLO.Gallery.HasEncountersTooltip'}}">
+                      <i class="fa-solid fa-dice-d20" inert></i>
+                    </span>
+                  {{/if}}
+                </div>
+              </div>
+              <div class="hg-card-body">
+                <div class="hg-card-title" data-tooltip="{{this.name}}">{{this.name}}</div>
+                <div class="hg-card-meta">
+                  <span>{{this.grid}}</span>
+                  <span>•</span>
+                  <span>{{this.variantsCount}} {{localize "HOLO.Gallery.VarShort"}}</span>
+                </div>
+                <div class="hg-card-tags">
+                  {{#each this.tags}}
+                    <span class="hg-card-tag">{{this}}</span>
+                  {{/each}}
+                </div>
+              </div>
+            </article>
+          {{/each}}
+        </div>
+
+        <div class="hg-empty-grid {{#if shownCount}}hg-hidden{{/if}}">
+          <i class="fa-solid fa-compass fa-2x"></i>
+          <p>{{localize "HOLO.Gallery.EmptySearch"}}</p>
+          <button type="button" data-action="clearFilters">{{localize "HOLO.Gallery.ClearFilters"}}</button>
+        </div>
+      </div>
+
+      <!-- Right: Inspector -->
+      <aside class="hg-inspector-pane">
+        {{#if inspector}}
+          <div class="hg-insp-hero">
+            <img src="{{inspector.activePreviewUrl}}" alt="{{inspector.name}}" />
+            {{#if inspector.hasGroupTabs}}
+              <div class="hg-group-tabs">
+                <span class="hg-group-tabs-label"><i class="fa-solid fa-layer-group"></i></span>
+                {{#each inspector.groupTabs}}
+                  <button
+                    type="button"
+                    class="hg-group-tab {{#if this.active}}is-active{{/if}}"
+                    data-action="selectGroupPreview"
+                    data-group-key="{{this.key}}"
+                  >
+                    {{this.label}}
+                  </button>
+                {{/each}}
+              </div>
+            {{/if}}
+            {{#if inspector.hasPreviewOptions}}
+              <div class="hg-preview-select-row">
+                <span class="hg-preview-select-label">
+                  <i class="fa-solid fa-eye"></i>
+                  {{localize "HOLO.Gallery.PreviewLabel"}}
+                </span>
+                <select class="hg-preview-select">
+                  {{#each inspector.previewOptions}}
+                    <option
+                      value="{{this.key}}"
+                      data-preview-url="{{this.previewUrl}}"
+                      data-group="{{this.group}}"
+                      {{#if this.selected}}selected{{/if}}
+                    >
+                      {{this.label}}
+                    </option>
+                  {{/each}}
+                </select>
+              </div>
+            {{/if}}
+          </div>
+
+          <div class="hg-insp-head">
+            <h2>{{inspector.name}}</h2>
+            <div class="hg-insp-specs">
+              <span><i class="fa-solid fa-border-all"></i> {{inspector.grid}} ({{inspector.gridSize}}px)</span>
+              <span><i class="fa-solid fa-volume-high"></i> {{inspector.audioCount}} {{localize "HOLO.Gallery.AudioTracks"}}</span>
+            </div>
+            <div class="hg-insp-tags">
+              {{#each inspector.tags}}
+                <span class="hg-card-tag">{{this}}</span>
+              {{/each}}
+            </div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="hg-insp-cta">
+            {{#if inspector.isLocked}}
+              <button type="button" class="hg-btn-patreon" data-action="openAuth">
+                <i class="fa-solid fa-lock" inert></i>
+                {{localize "HOLO.Gallery.UnlockWithTier"}} ({{inspector.minTierLabel}})
+              </button>
+            {{else}}
+              <button
+                type="button"
+                class="hg-btn-primary"
+                data-action="downloadSelected"
+                {{#unless inspector.hasSelection}}disabled{{else if downloadState.active}}disabled{{/unless}}
+              >
+                <i class="fa-solid fa-cloud-arrow-down {{#if downloadState.active}}fa-fade{{/if}}" inert></i>
+                <span>{{localize "HOLO.Gallery.DownloadImport"}}</span>
+                <span class="hg-dl-stats">
+                  {{#if inspector.hasSelection}}({{inspector.selectionFilesCount}} • {{inspector.selectionSizeLabel}}){{/if}}
+                </span>
+              </button>
+            {{/if}}
+          </div>
+
+          {{#if downloadState}}
+            {{#if downloadState.active}}
+              <div class="hg-progress-box">
+                <div class="hg-progress-top">
+                  <span class="hg-progress-phase">{{downloadState.phaseLabel}}</span>
+                  <span class="hg-progress-nums">{{downloadState.completed}}/{{downloadState.total}} ({{downloadState.pct}}%)</span>
+                </div>
+                <div class="hg-progress-track">
+                  <div class="hg-progress-fill" style="width:{{downloadState.pct}}%"></div>
+                </div>
+                <div class="hg-progress-bottom">
+                  <span class="hg-progress-file" data-tooltip="{{downloadState.currentFile}}">{{downloadState.currentFile}}</span>
+                  <button type="button" class="hg-btn-danger hg-btn-xs" data-action="cancelDownload">
+                    <i class="fa-solid fa-xmark" inert></i>
+                    {{localize "HOLO.Downloader.Cancel"}}
+                  </button>
+                </div>
+              </div>
+            {{else if downloadState.hasFailed}}
+              <div class="hg-error-box">
+                <div class="hg-error-head">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  <span>{{downloadState.failSummary}}</span>
+                </div>
+                {{#if downloadState.has413}}
+                  <p class="hg-error-hint">{{localize "HOLO.Downloader.Error413Hint"}}</p>
+                {{/if}}
+                <ul class="hg-error-list">
+                  {{#each downloadState.failed}}
+                    <li><strong>{{this.fileName}}</strong>: {{this.error}}</li>
+                  {{/each}}
+                </ul>
+                <div class="hg-actions-row">
+                  <button type="button" class="hg-btn-primary" data-action="retryFailed">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    {{localize "HOLO.Downloader.RetryFailed"}}
+                  </button>
+                  <button type="button" class="hg-btn-secondary" data-action="dismissDownloadError">
+                    {{localize "HOLO.Downloader.DismissError"}}
+                  </button>
+                </div>
+              </div>
+            {{/if}}
+          {{/if}}
+
+          <!-- Variants Matrix -->
+          <div class="hg-insp-section">
+            <div class="hg-section-head">
+              <h3>{{localize "HOLO.Gallery.VariantsTitle"}} ({{inspector.variantsCount}})</h3>
+              {{#unless inspector.isLocked}}
+                <div class="hg-preset-links">
+                  <button type="button" data-action="selectStaticOnly">{{localize "HOLO.Format.StaticShort"}}</button>
+                  <button type="button" data-action="selectAnimatedOnly">{{localize "HOLO.Format.AnimatedShort"}}</button>
+                  <button type="button" data-action="selectAllUnlocked">{{localize "HOLO.Gallery.AllBtn"}}</button>
+                  <button type="button" data-action="clearVariantSelection">{{localize "HOLO.Gallery.NoneBtn"}}</button>
+                </div>
+              {{/unless}}
+            </div>
+
+            <table class="hg-var-table">
+              <thead>
+                <tr>
+                  <th>{{localize "HOLO.Gallery.ColVariant"}}</th>
+                  <th>{{localize "HOLO.Format.StaticCol"}}</th>
+                  <th>{{localize "HOLO.Format.AnimatedCol"}}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {{#each inspector.variants}}
+                  <tr>
+                    <td>
+                      <div class="hg-var-name">{{this.label}}</div>
+                      {{#if this.groupLabel}}
+                        <span class="hg-group-chip">{{this.groupLabel}}</span>
+                      {{/if}}
+                    </td>
+                    <td>
+                      {{#if this.hasStatic}}
+                        {{#if this.isStaticUnlocked}}
+                          <label class="hg-chk-cell">
+                            <input
+                              type="checkbox"
+                              class="hg-var-chk"
+                              data-map-id="{{@root.inspector.id}}"
+                              data-var-key="{{this.key}}"
+                              data-fmt="static"
+                              {{#if this.staticChecked}}checked{{/if}}
+                            />
+                            <span>{{this.staticSize}}</span>
+                          </label>
+                        {{else}}
+                          <span class="hg-locked-cell" data-tooltip="{{this.staticRequiredLabel}}">
+                            <i class="fa-solid fa-lock" inert></i> {{this.staticRequiredLabel}}
+                          </span>
+                        {{/if}}
+                      {{else}}
+                        <span class="hg-muted">—</span>
+                      {{/if}}
+                    </td>
+                    <td>
+                      {{#if this.hasAnimated}}
+                        {{#if this.isAnimatedUnlocked}}
+                          <label class="hg-chk-cell">
+                            <input
+                              type="checkbox"
+                              class="hg-var-chk"
+                              data-map-id="{{@root.inspector.id}}"
+                              data-var-key="{{this.key}}"
+                              data-fmt="animated"
+                              {{#if this.animatedChecked}}checked{{/if}}
+                            />
+                            <span>{{this.animatedSize}}</span>
+                          </label>
+                        {{else}}
+                          <span class="hg-locked-cell" data-tooltip="{{this.animatedRequiredLabel}}">
+                            <i class="fa-solid fa-lock" inert></i> {{this.animatedRequiredLabel}}
+                          </span>
+                        {{/if}}
+                      {{else}}
+                        <span class="hg-muted">—</span>
+                      {{/if}}
+                    </td>
+                  </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Encounter Ideas -->
+          {{#if inspector.activeEncounter}}
+            <div class="hg-insp-section">
+              <div class="hg-section-head">
+                <h3>
+                  <i class="fa-solid fa-dice-d20"></i>
+                  {{localize "HOLO.Gallery.EncountersTitle"}}
+                </h3>
+                <span class="hg-die-pill">{{inspector.activeEncounter.die}}</span>
+              </div>
+
+              {{#if inspector.hasMultipleEncounterTabs}}
+                <div class="hg-group-tabs" style="margin-bottom:8px">
+                  {{#each inspector.encounterTabs}}
+                    <button
+                      type="button"
+                      class="hg-group-tab {{#if this.active}}is-active{{/if}}"
+                      data-action="selectEncounterTab"
+                      data-enc-idx="{{this.idx}}"
+                    >
+                      {{this.label}}
+                    </button>
+                  {{/each}}
+                </div>
+              {{/if}}
+
+              <div class="hg-enc-list">
+                {{#each inspector.activeEncounter.items}}
+                  <div class="hg-enc-item">
+                    <span class="hg-enc-roll">{{this.roll}}</span>
+                    <div>
+                      <strong>{{this.title}}</strong>
+                      <p>{{this.text}}</p>
+                    </div>
+                  </div>
+                {{/each}}
+              </div>
+            </div>
+          {{/if}}
+        {{else}}
+          <div class="hg-gallery-state">
+            <p>{{localize "HOLO.Gallery.SelectMapHint"}}</p>
+          </div>
+        {{/if}}
+      </aside>
+    </div>
+  {{/if}}
+</div>

@@ -1,0 +1,215 @@
+<div class="hg-hud-shell">
+  {{#unless hasScene}}
+    <div class="hg-hud-empty">
+      <img class="hg-brand-logo" src="modules/hologrounds-battlemaps/assets/logo.png" alt="" />
+      <p>{{localize "HOLO.Hud.NotHoloScene"}}</p>
+      <button type="button" class="hg-btn-primary" data-action="openGallery">
+        <i class="fa-solid fa-grid-2" inert></i>
+        {{localize "HOLO.Hud.OpenGalleryBtn"}}
+      </button>
+    </div>
+  {{else}}
+    <!-- Header -->
+    <div class="hg-hud-header">
+      <div class="hg-hud-head-left">
+        <img class="hg-brand-logo" src="modules/hologrounds-battlemaps/assets/logo.png" alt="" />
+        <div>
+          <div class="hg-hud-title">{{mapName}}</div>
+          <div class="hg-hud-sub">
+            <span class="hg-hud-dot"></span>
+            <span>{{activeVariantLabel}} • {{activeFormatLabel}}</span>
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="hg-icon-btn"
+        data-action="openMapInGallery"
+        data-map-id="{{mapId}}"
+        data-tooltip="{{localize 'HOLO.Hud.DownloadMoreTooltip'}}"
+      >
+        <i class="fa-solid fa-cloud-arrow-down" inert></i>
+      </button>
+    </div>
+
+    {{#if hasEncounters}}
+      <div class="hg-hud-tabs">
+        <button
+          type="button"
+          class="hg-hud-tab {{#if isVariantsTab}}is-active{{/if}}"
+          data-action="switchTab"
+          data-tab="variants"
+        >
+          <i class="fa-solid fa-palette"></i>
+          {{localize "HOLO.Hud.TabVariants"}}
+        </button>
+        <button
+          type="button"
+          class="hg-hud-tab {{#if isEncountersTab}}is-active{{/if}}"
+          data-action="switchTab"
+          data-tab="encounters"
+        >
+          <i class="fa-solid fa-dice-d20"></i>
+          {{localize "HOLO.Hud.TabEncounters"}}
+        </button>
+      </div>
+    {{/if}}
+
+    {{#if isVariantsTab}}
+      <!-- Format Toggle -->
+      <div class="hg-hud-format-row">
+        <button
+          type="button"
+          class="hg-fmt-btn {{#if isStaticDesired}}is-active{{/if}}"
+          data-action="selectFormat"
+          data-format="static"
+          {{#if busy}}disabled{{/if}}
+        >
+          <i class="fa-regular fa-image" inert></i>
+          {{localize "HOLO.Format.StaticHud"}}
+        </button>
+        <button
+          type="button"
+          class="hg-fmt-btn {{#if isAnimatedDesired}}is-active{{/if}}"
+          data-action="selectFormat"
+          data-format="animated"
+          {{#if busy}}disabled{{/if}}
+        >
+          <i class="fa-solid fa-film" inert></i>
+          {{localize "HOLO.Format.AnimatedHud"}}
+        </button>
+      </div>
+
+      {{#if hasGroupTabs}}
+        <div class="hg-hud-groups">
+          {{#each groupTabs}}
+            <button
+              type="button"
+              class="hg-group-tab {{#if this.active}}is-active{{/if}}"
+              data-action="selectGroup"
+              data-group-key="{{this.key}}"
+            >
+              {{this.label}}
+            </button>
+          {{/each}}
+        </div>
+      {{/if}}
+
+      <div class="hg-hud-variants-list">
+        {{#each variantRows}}
+          {{#if this.canSwitch}}
+            <button
+              type="button"
+              class="hg-hud-var-btn {{#if this.isActive}}is-active{{/if}}"
+              data-action="activateVariant"
+              data-variant-key="{{this.key}}"
+              data-format="{{this.targetFormat}}"
+              {{#if @root.busy}}disabled{{/if}}
+            >
+              <span class="hg-hud-var-left">
+                <i class="fa-solid {{#if this.isActive}}fa-circle-dot{{else}}fa-circle{{/if}}"></i>
+                <span>{{this.label}}</span>
+              </span>
+            </button>
+          {{else}}
+            <button
+              type="button"
+              class="hg-hud-var-btn is-missing"
+              data-action="openMapInGallery"
+              data-map-id="{{@root.mapId}}"
+              data-tooltip="{{localize 'HOLO.Hud.ClickToDownloadTooltip'}}"
+            >
+              <span class="hg-hud-var-left">
+                <i class="fa-solid fa-cloud-arrow-down" inert></i>
+                <span>{{this.label}}</span>
+              </span>
+              <span class="hg-hud-fallback">{{localize "HOLO.Hud.GetLabel"}}</span>
+            </button>
+          {{/if}}
+        {{/each}}
+      </div>
+    {{else}}
+      <!-- Encounters Tab -->
+      {{#if hasMultipleEncounterTabs}}
+        <div class="hg-hud-groups">
+          {{#each encounterTabs}}
+            <button
+              type="button"
+              class="hg-group-tab {{#if this.active}}is-active{{/if}}"
+              data-action="selectEncounterTab"
+              data-enc-idx="{{this.idx}}"
+            >
+              {{this.label}}
+            </button>
+          {{/each}}
+        </div>
+      {{/if}}
+
+      <div class="hg-hud-enc-actions">
+        <button type="button" class="hg-btn-primary" data-action="rollWhisper">
+          <i class="fa-solid fa-dice-d20" inert></i>
+          {{localize "HOLO.Hud.RollWhisper"}} ({{activeEncounter.die}})
+        </button>
+        <button
+          type="button"
+          class="hg-icon-btn"
+          data-action="rollPublic"
+          data-tooltip="{{localize 'HOLO.Hud.RollPublicTooltip'}}"
+        >
+          <i class="fa-solid fa-bullhorn" inert></i>
+        </button>
+      </div>
+
+      {{#if lastRoll}}
+        <div class="hg-hud-last-roll">
+          <div class="hg-hud-last-head">
+            <span class="hg-enc-roll">{{lastRoll.total}}</span>
+            <strong>{{lastRoll.title}}</strong>
+            <button
+              type="button"
+              class="hg-btn-xs"
+              data-action="revealLastRoll"
+              data-tooltip="{{localize 'HOLO.Hud.ShowToPlayers'}}"
+            >
+              <i class="fa-solid fa-eye" inert></i>
+              {{localize "HOLO.Hud.RevealShort"}}
+            </button>
+          </div>
+          <p>{{lastRoll.text}}</p>
+        </div>
+      {{/if}}
+
+      <div class="hg-hud-enc-list">
+        {{#each activeEncounter.items}}
+          <div class="hg-hud-enc-row">
+            <span class="hg-enc-roll">{{this.roll}}</span>
+            <div class="hg-hud-enc-text">
+              <strong>{{this.title}}</strong>
+              <p>{{this.text}}</p>
+            </div>
+            <div class="hg-hud-enc-btns">
+              <button
+                type="button"
+                class="hg-btn-xs"
+                data-action="whisperItem"
+                data-item-idx="{{@index}}"
+                data-tooltip="{{localize 'HOLO.Hud.WhisperItemTooltip'}}"
+              >
+                <i class="fa-solid fa-user-secret" inert></i>
+              </button>
+              <button
+                type="button"
+                class="hg-btn-xs"
+                data-action="publicItem"
+                data-item-idx="{{@index}}"
+                data-tooltip="{{localize 'HOLO.Hud.PublicItemTooltip'}}"
+              >
+                <i class="fa-solid fa-eye" inert></i>
+              </button>
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    {{/if}}
+  {{/unless}}
+</div>

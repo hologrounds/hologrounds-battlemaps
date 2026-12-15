@@ -1,0 +1,125 @@
+<div class="hg-auth-body">
+  <div class="hg-auth-brand-row">
+    <img class="hg-brand-logo" src="modules/hologrounds-battlemaps/assets/logo.png" alt="" />
+    <span>{{localize "HOLO.ModuleTitle"}}</span>
+  </div>
+  {{#if connected}}
+    <div class="hg-status-card hg-connected">
+      <div class="hg-status-header">
+        <span class="hg-badge hg-badge-ok">
+          <i class="fa-solid fa-circle-check" inert></i>
+          {{localize "HOLO.Auth.StatusConnected"}}
+        </span>
+        <span class="hg-tier-pill hg-tier-{{accessLevel}}">{{tierLabel}}</span>
+      </div>
+
+      <div class="hg-account-rows">
+        <div class="hg-row">
+          <span class="hg-row-label">{{localize "HOLO.Auth.AccountLabel"}}</span>
+          <strong class="hg-row-value">{{fullName}}</strong>
+        </div>
+        <div class="hg-row">
+          <span class="hg-row-label">{{localize "HOLO.Auth.TierLabel"}}</span>
+          <strong class="hg-row-value">{{localize "HOLO.Auth.LevelPrefix"}} {{accessLevel}} — {{tierLabel}}</strong>
+        </div>
+        <div class="hg-row">
+          <span class="hg-row-label">{{localize "HOLO.Auth.EntitledTiersLabel"}}</span>
+          <span class="hg-row-value">
+            {{#if hasPaidTiers}}
+              {{#each tierBadges}}
+                <span class="hg-mini-chip">{{this.name}}{{#if this.price}} ({{this.price}}){{/if}}</span>
+              {{/each}}
+            {{else if isCreatorAccess}}
+              <span class="hg-mini-chip hg-creator-chip">
+                <i class="fa-solid fa-crown"></i>
+                {{localize "HOLO.Auth.CreatorAccess"}}
+              </span>
+            {{else}}
+              <span class="hg-muted">{{localize "HOLO.Auth.NoPaidTiers"}}</span>
+            {{/if}}
+          </span>
+        </div>
+      </div>
+    </div>
+  {{else}}
+    <div class="hg-status-card hg-free">
+      <div class="hg-status-header">
+        <span class="hg-badge hg-badge-free">
+          <i class="fa-solid fa-map"></i>
+          {{localize "HOLO.Auth.StatusFree"}}
+        </span>
+        <span class="hg-tier-pill hg-tier-0">{{tierLabel}}</span>
+      </div>
+      <p class="hg-desc">{{localize "HOLO.Auth.FreeSummary"}}</p>
+    </div>
+  {{/if}}
+
+  {{#if polling}}
+    <div class="hg-waiting-box">
+      <div class="hg-waiting-title">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <span>{{localize "HOLO.Auth.WaitingTitle"}}</span>
+      </div>
+      <p class="hg-desc">{{localize "HOLO.Auth.WaitingBody"}}</p>
+      <p class="hg-muted">{{localize "HOLO.Auth.PopupBlockedHint"}}</p>
+      <div class="hg-url-row">
+        <input type="text" class="hg-login-url-input" readonly value="{{loginUrl}}" />
+        <button type="button" data-action="copyLoginUrl" data-tooltip="{{localize 'HOLO.Auth.CopyLink'}}">
+          <i class="fa-solid fa-copy" inert></i>
+        </button>
+      </div>
+      <div class="hg-actions-row">
+        <button type="button" data-action="openLoginUrl">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          {{localize "HOLO.Auth.OpenBrowserAgain"}}
+        </button>
+        <button type="button" data-action="cancelWaiting" class="hg-btn-secondary">
+          {{localize "HOLO.Auth.CancelWaiting"}}
+        </button>
+      </div>
+    </div>
+  {{else}}
+    <div class="hg-actions-col">
+      {{#if connected}}
+        <div class="hg-actions-row">
+          <button type="button" data-action="refreshStatus" {{#if busy}}disabled{{/if}}>
+            <i class="fa-solid fa-arrows-rotate"></i>
+            {{localize "HOLO.Auth.RefreshButton"}}
+          </button>
+          <button type="button" data-action="loginPatreon" class="hg-btn-secondary" {{#if busy}}disabled{{/if}}>
+            <i class="fa-brands fa-patreon"></i>
+            {{localize "HOLO.Auth.ReconnectButton"}}
+          </button>
+        </div>
+        <div class="hg-actions-row">
+          <button type="button" data-action="testCatalog" class="hg-btn-secondary" {{#if busy}}disabled{{/if}}>
+            <i class="fa-solid fa-cloud-arrow-down"></i>
+            {{localize "HOLO.Auth.TestCatalogButton"}}
+          </button>
+          <button type="button" data-action="logout" class="hg-btn-danger" {{#if busy}}disabled{{/if}}>
+            <i class="fa-solid fa-right-from-bracket"></i>
+            {{localize "HOLO.Auth.LogoutButton"}}
+          </button>
+        </div>
+      {{else}}
+        <button type="button" data-action="loginPatreon" class="hg-btn-patreon">
+          <i class="fa-brands fa-patreon"></i>
+          {{localize "HOLO.Auth.LoginButton"}}
+        </button>
+        <button type="button" data-action="testCatalog" class="hg-btn-secondary" {{#if busy}}disabled{{/if}}>
+          <i class="fa-solid fa-cloud-arrow-down"></i>
+          {{localize "HOLO.Auth.TestCatalogButton"}}
+        </button>
+      {{/if}}
+    </div>
+  {{/if}}
+
+  {{#if catalogCheckResult}}
+    <div class="hg-cloud-ping">{{catalogCheckResult}}</div>
+  {{/if}}
+
+  <p class="hg-footer-note">
+    <i class="fa-solid fa-circle-info"></i>
+    {{localize "HOLO.Auth.GallerySoonHint"}}
+  </p>
+</div>

@@ -1,0 +1,41 @@
+name: Release HoloGrounds Battlemaps
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Stamp version into module.json
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          node -e '
+            const fs = require("fs");
+            const tag = process.argv[1];
+            const pkg = JSON.parse(fs.readFileSync("module.json", "utf8"));
+            pkg.version = tag;
+            pkg.manifest = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/latest/download/module.json`;
+            pkg.download = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/v${tag}/hologrounds-battlemaps.zip`;
+            fs.writeFileSync("module.json", JSON.stringify(pkg, null, 2) + "\n");
+          ' "$TAG"
+
+      - name: Package hologrounds-battlemaps.zip
+        run: |
+          zip -r hologrounds-battlemaps.zip module.json scripts styles templates lang assets README.md LICENSE
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            module.json
+            hologrounds-battlemaps.zip
+          generate_release_notes: true
