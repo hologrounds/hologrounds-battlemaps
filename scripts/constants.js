@@ -16,7 +16,7 @@ export const ACCESS_TIERS = {
   0: { id: 0, name: "Free", shortName: "Free", price: "$0" },
   1: { id: 1, name: "Stranger", shortName: "Stranger", price: "$1" },
   2: { id: 2, name: "Bounty Hunter", shortName: "Bounty", price: "$3" },
-  3: { id: 3, name: "Sheriff", shortName: "Sheriff", price: "$4" },
+  3: { id: 3, name: "Sheriff", shortName: "Sheriff", price: "$5" },
   4: { id: 4, name: "Wild Card", shortName: "Wild Card", price: "$8" },
 };
 
